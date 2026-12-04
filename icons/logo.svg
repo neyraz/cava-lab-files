@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270">
+<rect width="340" height="270" fill="#ffffff"/>
+<g transform="translate(4 4) scale(1.0)">
+<g stroke="#0B2552" stroke-width="2.4" stroke-linecap="round" opacity="0.9">
+<line x1="24" y1="96" x2="46" y2="48"/>
+<line x1="24" y1="96" x2="90" y2="73"/>
+<line x1="24" y1="96" x2="72" y2="128"/>
+<line x1="46" y1="48" x2="90" y2="73"/>
+<line x1="46" y1="48" x2="111" y2="33"/>
+<line x1="90" y1="73" x2="111" y2="33"/>
+<line x1="90" y1="73" x2="72" y2="128"/>
+<line x1="90" y1="73" x2="130" y2="95"/>
+<line x1="72" y1="128" x2="130" y2="95"/>
+<line x1="111" y1="33" x2="153" y2="18"/>
+<line x1="111" y1="33" x2="166" y2="58"/>
+<line x1="153" y1="18" x2="209" y2="30"/>
+<line x1="166" y1="58" x2="130" y2="95"/>
+<line x1="166" y1="58" x2="153" y2="18"/>
+<line x1="166" y1="58" x2="195" y2="95"/>
+<line x1="130" y1="95" x2="195" y2="95"/>
+<line x1="195" y1="95" x2="236" y2="59"/>
+<line x1="195" y1="95" x2="248" y2="88"/>
+<line x1="209" y1="30" x2="236" y2="59"/>
+<line x1="209" y1="30" x2="284" y2="46"/>
+<line x1="236" y1="59" x2="284" y2="46"/>
+<line x1="236" y1="59" x2="248" y2="88"/>
+<line x1="248" y1="88" x2="284" y2="46"/>
+<line x1="284" y1="46" x2="313" y2="85"/>
+<line x1="248" y1="88" x2="313" y2="85"/>
+<line x1="248" y1="88" x2="277" y2="123"/>
+<line x1="313" y1="85" x2="277" y2="123"/>
+<line x1="195" y1="95" x2="277" y2="123"/>
+</g>
+<path d="M84 156 C 120 174, 182 168, 234 152 S 302 130, 328 112" fill="none" stroke="#1E3D8F" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="24" cy="96" r="12" fill="#3F5DAA" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="46" cy="48" r="7.5" fill="#0B2552" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="72" cy="128" r="8" fill="#1E3D8F" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="90" cy="73" r="14.5" fill="#3F5DAA" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="111" cy="33" r="10.5" fill="#6B82C2" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="130" cy="95" r="18.5" fill="#0B2552" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="153" cy="18" r="7" fill="#B7C3E0" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="166" cy="58" r="7.5" fill="#6B82C2" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="195" cy="95" r="14" fill="#B7C3E0" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="209" cy="30" r="13.5" fill="#0B2552" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="236" cy="59" r="8.5" fill="#C8102E" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="248" cy="88" r="12.5" fill="#6B82C2" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="284" cy="46" r="17.5" fill="#1E3D8F" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="313" cy="85" r="8" fill="#0B2552" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="277" cy="123" r="8" fill="#0B2552" stroke="#ffffff" stroke-width="1.6"/>
+</g>
+<text x="170" y="248" text-anchor="middle" font-family="Inter, 'Segoe UI', Roboto, Arial, sans-serif" font-size="62" font-weight="600" fill="#0B2552" letter-spacing="1">Cava Lab</text>
+</svg>

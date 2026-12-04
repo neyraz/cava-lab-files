@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cava Lab files</title>
+<meta name="description" content="Browse and search the Cava Lab LAB FILES spreadsheets.">
+<meta name="theme-color" content="#0B2552">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+/* ============ Theme ============ */
+:root{
+  --navy:#0B2552; --blue:#1E3D8F; --red:#C8102E;
+  --bg:#f3f5fb; --panel:#ffffff; --panel2:#f7f9fd; --text:#0f1b33; --muted:#5b6780; --border:#e2e7f1;
+  --shadow:0 1px 2px rgba(15,27,51,.06),0 6px 20px rgba(15,27,51,.06);
+  --mark:#fff3b0; --mark-text:#3a2c00;
+  --radius:14px;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0a1020; --panel:#111a2c; --panel2:#0e1627; --text:#e6ebf5; --muted:#94a1ba; --border:#223049;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  --mark:#6b5a00; --mark-text:#fff6cf;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text)}
+body{font-size:14px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--blue)} [data-theme="dark"] a{color:#8fb0ff}
+mark{background:var(--mark);color:var(--mark-text);border-radius:3px;padding:0 1px}
+kbd{font:11px ui-monospace,monospace;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--muted);background:var(--panel2)}
+
+/* ============ Layout ============ */
+#app{display:grid;grid-template-columns:290px 1fr;height:100vh}
+#side{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;cursor:pointer;border-bottom:1px solid var(--border)}
+.brand img{width:64px;height:auto;flex:none}
+[data-theme="dark"] .brand img,[data-theme="dark"] .hero-mark{filter:drop-shadow(0 0 1px rgba(255,255,255,.35)) brightness(1.25)}
+.brand b{font-size:18px;letter-spacing:.2px;color:var(--navy);line-height:1.1}
+[data-theme="dark"] .brand b{color:#dfe7ff}
+.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:500}
+#nav{flex:1;overflow:auto;padding:10px 10px 16px}
+.navgroup{margin:14px 6px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.navitem{--c:#1E3D8F;display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px 7px 8px;border-radius:10px;cursor:pointer;position:relative;margin:2px 0}
+.navitem::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:4px;background:var(--c);opacity:.85}
+.navitem:hover{background:color-mix(in srgb,var(--c) 9%,var(--panel))}
+.navitem.active{background:color-mix(in srgb,var(--c) 16%,var(--panel));font-weight:650}
+.navitem .ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--c) 18%,var(--panel));margin-left:6px}
+.navitem.active .ic{background:var(--c)}
+.navitem .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navitem .ct{flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.navitem.home{--c:#1E3D8F} [data-theme="dark"] .navitem.home{--c:#7f9cff}
+#sidefoot{border-top:1px solid var(--border);padding:10px 14px;font-size:12px;color:var(--muted)}
+
+#main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#top{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--border);background:var(--panel)}
+#crumbs{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crumbs span{color:var(--muted);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--panel);border-radius:10px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--border))}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+[data-theme="dark"] .btn.primary{background:#2c4fb3;border-color:#2c4fb3}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.icon{padding:7px 9px}
+.btn svg{width:16px;height:16px}
+.btn:disabled{opacity:.55;cursor:default}
+a.btn{text-decoration:none;color:var(--text)}
+#menu{display:none}
+#progress{height:3px;background:transparent;position:relative;overflow:hidden}
+#progress i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--blue),var(--red));transition:width .25s}
+#view{flex:1;overflow:auto;padding:22px 26px 40px}
+
+/* ============ Home ============ */
+.hero{display:flex;align-items:center;gap:22px;padding:22px 26px;border-radius:20px;background:linear-gradient(120deg,var(--panel) 0%,color-mix(in srgb,var(--blue) 9%,var(--panel)) 100%);border:1px solid var(--border);box-shadow:var(--shadow)}
+.hero-mark{width:170px;flex:none}
+.hero h1{margin:0 0 4px;font-size:30px;color:var(--navy);letter-spacing:.2px}
+[data-theme="dark"] .hero h1{color:#e5ecff}
+.hero p{margin:0;color:var(--muted);max-width:640px}
+.bigsearch{display:flex;align-items:center;gap:10px;margin:18px 0 10px;background:var(--panel);border:2px solid color-mix(in srgb,var(--blue) 35%,var(--border));border-radius:16px;padding:4px 14px;box-shadow:var(--shadow)}
+.bigsearch:focus-within{border-color:var(--blue)}
+.bigsearch svg{width:22px;height:22px;color:var(--muted);flex:none}
+.bigsearch input{flex:1;border:0;outline:0;background:transparent;font-size:18px;padding:12px 0}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{--c:var(--blue);border:1px solid color-mix(in srgb,var(--c) 35%,var(--border));background:var(--panel);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{background:color-mix(in srgb,var(--c) 10%,var(--panel))}
+.chip.active{background:var(--c);border-color:var(--c);color:#fff}
+.chip .n{font-size:11px;opacity:.75;font-variant-numeric:tabular-nums}
+.chip.zero{opacity:.45}
+.chip.hiddentab{border-style:dashed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin:16px 0;overflow:hidden}
+.panel-h{--c:var(--blue);display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--c) 8%,var(--panel))}
+.panel-h h2{margin:0;font-size:16px;flex:1}
+.panel-h .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--c);font-size:17px}
+.panel-b{padding:12px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{--c:var(--blue);text-align:left;border:1px solid var(--border);background:var(--panel);border-radius:var(--radius);padding:14px;cursor:pointer;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .12s, border-color .12s}
+.card:hover{transform:translateY(-2px);border-color:var(--c)}
+.card::after{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.card .top{display:flex;align-items:center;gap:10px}
+.card .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--c) 18%,var(--panel));flex:none}
+.card b{font-size:14px;line-height:1.25}
+.card .meta{margin-top:8px;color:var(--muted);font-size:12px;display:flex;gap:10px;flex-wrap:wrap}
+.gtitle{margin:22px 2px 8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.welcome{padding:22px 24px}
+.welcome ol{padding-left:20px} .welcome li{margin:6px 0}
+
+/* ============ Universal results ============ */
+.rsum{color:var(--muted);margin:4px 2px 10px}
+.rfile{--c:var(--blue);background:var(--panel);border:1px solid var(--border);border-left:5px solid var(--c);border-radius:var(--radius);margin:12px 0;box-shadow:var(--shadow);overflow:hidden}
+.rfile-h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:color-mix(in srgb,var(--c) 8%,var(--panel));cursor:pointer}
+.rfile-h b{flex:1}
+.rtab{padding:8px 14px 10px;border-top:1px solid var(--border)}
+.rtab-h{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.rtab-h strong{color:var(--text)}
+.rtab-h a{margin-left:auto;cursor:pointer;font-weight:600;text-decoration:none}
+.ritem{display:block;width:100%;text-align:left;border:1px solid transparent;background:var(--panel2);border-radius:10px;padding:7px 10px;margin:5px 0;cursor:pointer}
+.ritem:hover{border-color:color-mix(in srgb,var(--c) 45%,var(--border))}
+.ritem .id{font-weight:650}
+.ritem .id small{color:var(--muted);font-weight:500;margin-left:6px}
+.ritem .f{display:inline-block;margin:3px 10px 0 0;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+.ritem .f i{font-style:normal;color:var(--muted)}
+
+/* ============ File view ============ */
+.banner{--c:var(--blue);border-radius:18px;padding:18px 22px;color:#fff;background:linear-gradient(125deg,var(--c),color-mix(in srgb,var(--c) 55%,#05102a));box-shadow:var(--shadow);display:flex;align-items:center;gap:16px}
+.banner .ic{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.18);flex:none}
+.banner h1{margin:0;font-size:22px}
+.banner .meta{opacity:.9;font-size:12.5px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.banner a{color:#fff;font-weight:600}
+.searchrow{display:flex;gap:10px;align-items:center;margin:16px 0 8px}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:3px 12px}
+.search:focus-within{border-color:var(--c,var(--blue));box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--blue)) 20%,transparent)}
+.search svg{width:17px;height:17px;color:var(--muted);flex:none}
+.search input{flex:1;border:0;outline:0;background:transparent;padding:8px 0}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;max-height:150px;overflow:auto;padding:2px}
+.notes{background:var(--panel2);border:1px dashed var(--border);border-radius:10px;padding:8px 12px;margin:8px 0;color:var(--muted);font-size:12.5px;white-space:pre-wrap}
+.notes summary{cursor:pointer;font-weight:600}
+
+/* ============ Table ============ */
+.tbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px;color:var(--muted);font-size:12.5px}
+.tbar .sp{flex:1}
+.pager{display:inline-flex;align-items:center;gap:4px}
+.pager button{border:1px solid var(--border);background:var(--panel);border-radius:8px;padding:3px 9px;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+.twrap{--c:var(--blue);border:1px solid var(--border);border-radius:12px;overflow:auto;max-height:calc(100vh - 330px);min-height:180px;background:var(--panel)}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px}
+thead th{position:sticky;top:0;z-index:1;background:color-mix(in srgb,var(--c) 12%,var(--panel));text-align:left;font-weight:650;padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer;white-space:nowrap;user-select:none}
+thead th:hover{background:color-mix(in srgb,var(--c) 20%,var(--panel))}
+thead th .s{opacity:.6;margin-left:4px}
+td{padding:6px 10px;border-bottom:1px solid var(--border);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--panel2) 70%,var(--panel))}
+tbody tr:hover td{background:color-mix(in srgb,var(--c) 10%,var(--panel))}
+td.rn,th.rn{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;position:sticky;left:0;background:var(--panel)}
+thead th.rn{z-index:2;background:color-mix(in srgb,var(--c) 12%,var(--panel))}
+tr.flash td{animation:flash 2.2s ease}
+@keyframes flash{0%,40%{background:color-mix(in srgb,var(--red) 30%,var(--panel))}}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.empty a{cursor:pointer;font-weight:600}
+
+/* ============ Drawer ============ */
+#scrim{position:fixed;inset:0;background:rgba(5,12,30,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#drawer{--c:var(--blue);position:fixed;top:0;right:0;bottom:0;width:min(560px,94vw);background:var(--panel);border-left:1px solid var(--border);box-shadow:-10px 0 30px rgba(0,0,0,.18);transform:translateX(102%);transition:transform .22s;z-index:21;display:flex;flex-direction:column}
+body.drawer-open #drawer{transform:none} body.drawer-open #scrim{opacity:1;pointer-events:auto}
+.dh{padding:16px 18px;color:#fff;background:linear-gradient(125deg,var(--c),color-mix(in srgb,var(--c) 55%,#05102a))}
+.dh .x{float:right;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px}
+.dh small{opacity:.85}
+.dh h3{margin:4px 0 0;font-size:18px;word-break:break-word}
+.db{flex:1;overflow:auto;padding:12px 18px}
+.fld{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.fld i{font-style:normal;color:var(--muted);font-size:12.5px;word-break:break-word}
+.fld div{white-space:pre-wrap;word-break:break-word}
+.fld.emptyf div{color:var(--muted);font-style:italic}
+.da{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid var(--border)}
+
+/* ============ Dialog / toast ============ */
+dialog{border:1px solid var(--border);border-radius:18px;background:var(--panel);color:var(--text);padding:0;width:min(620px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,12,30,.45)}
+.dlg-h{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.dlg-h h2{margin:0;font-size:18px;flex:1}
+.dlg-b{padding:14px 20px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap}
+label.f{display:block;margin:10px 0}
+label.f span{display:block;font-weight:600;margin-bottom:4px}
+label.f input[type=text],label.f input[type=password],label.f input[type=url],label.f select{width:100%;border:1px solid var(--border);background:var(--panel2);border-radius:10px;padding:9px 11px}
+.hint{color:var(--muted);font-size:12.5px}
+.ok{color:#15803d} .bad{color:var(--red)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:30;max-width:90vw;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted)}
+
+/* ============ Small screens ============ */
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  #side{position:fixed;z-index:15;top:0;bottom:0;left:0;width:290px;transform:translateX(-102%);transition:transform .2s;box-shadow:var(--shadow)}
+  body.nav-open #side{transform:none}
+  #menu{display:inline-flex}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .hero-mark{width:110px}
+  #view{padding:16px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand" data-act="home" title="Home">
+      <img src="icons/mark.svg" alt="Cava Lab logo">
+      <div><b>Cava Lab files</b><small>LAB FILES explorer</small></div>
+    </div>
+    <nav id="nav"></nav>
+    <div id="sidefoot"></div>
+  </aside>
+  <main id="main">
+    <div id="top">
+      <button class="btn icon" id="menu" data-act="menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div id="crumbs"></div>
+      <button class="btn primary" id="refreshBtn" data-act="refresh" title="Download the latest data from Google Drive">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button>
+      <button class="btn icon" data-act="theme" id="themeBtn" title="Light / dark mode"></button>
+      <button class="btn icon" data-act="settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <div id="progress"><i></i></div>
+    <section id="view"></section>
+  </main>
+</div>
+
+<div id="scrim" data-act="closeDrawer"></div>
+<aside id="drawer" aria-label="Row details"></aside>
+
+<dialog id="settings">
+  <form method="dialog">
+    <div class="dlg-h"><h2>Settings</h2><button class="btn icon" value="close" title="Close">✕</button></div>
+    <div class="dlg-b">
+      <p class="hint">These settings are saved only in this browser on this computer. They are never part of the app's code on GitHub.</p>
+      <label class="f"><span>Bridge web-app address</span>
+        <input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+      <label class="f"><span>Bridge password (the SECRET in Code.gs)</span>
+        <input type="password" id="sKey" autocomplete="off"></label>
+      <label class="f"><span>My strains — tab name in the strain collection</span>
+        <input type="text" id="sMy" placeholder="Neeraj"></label>
+      <label class="f"><span>Rows per page</span>
+        <select id="sPage"><option>50</option><option>100</option><option>250</option><option>500</option></select></label>
+      <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sHidden"> <span style="display:inline;margin:0">Show hidden sheet tabs</span></label>
+      <div id="sTest" class="hint"></div>
+    </div>
+    <div class="dlg-f">
+      <button class="btn" type="button" data-act="testBridge">Test connection</button>
+      <button class="btn" type="button" data-act="fullReload" title="Download every file again, even unchanged ones">Full reload</button>
+      <button class="btn" type="button" data-act="clearCache">Clear saved data</button>
+      <span style="flex:1"></span>
+      <button class="btn primary" type="button" data-act="saveSettings">Save</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Cava Lab files — single-file app, no external libraries.
+   Data flow:  Refresh → Google Apps Script bridge → IndexedDB cache → screen
+   ===================================================================== */
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN = n => Number(n).toLocaleString('en-US');
+const view = $('#view');
+
+/* ---------------- Settings (stored in this browser only) ---------------- */
+const DEFAULTS = { url: '', key: '', myTab: 'Neeraj', pageSize: 100, showHidden: true };
+function loadSettings() { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('clf.settings') || '{}')); } catch { return { ...DEFAULTS }; } }
+function saveSettingsLS() { try { localStorage.setItem('clf.settings', JSON.stringify(S.set)); } catch {} }
+
+/* ---------------- App state ---------------- */
+const S = {
+  set: loadSettings(),
+  files: [],            // processed files
+  meta: {},             // lastRefresh etc.
+  homeQ: '', ugroup: 'all',
+  fstate: {},           // per-file view state {tab,q,page,sort}
+  my: { q: '', page: 0, sort: null },
+  busy: false,
+};
+const fst = id => S.fstate[id] || (S.fstate[id] = { tab: firstVisibleTab(byId(id)), q: '', page: 0, sort: null });
+const byId = id => S.files.find(f => f.id === id);
+
+/* ---------------- Look & grouping of each file ---------------- */
+// [pattern, group, colour, icon]  — first match wins; unknown files get a colour automatically
+const RULES = [
+  [/strain collection/i, 'Collections', '#1E3D8F', '🧫'],
+  [/plasmid/i, 'Collections', '#7C3AED', '🧬'],
+  [/primer/i, 'Collections', '#059669', '🔤'],
+  [/pg collection/i, 'Collections', '#C8102E', '🕸️'],
+  [/mureinome strains/i, 'Collections', '#D97706', '🦠'],
+  [/mureinome/i, 'Collections', '#B45309', '🦠'],
+  [/tn mutant/i, 'Collections', '#0891B2', '🧩'],
+  [/chemical/i, 'Collections', '#EA580C', '🧪'],
+  [/lab proteins/i, 'Collections', '#DB2777', '🔬'],
+  [/crystalli/i, 'Experiments & data', '#BE185D', '💎'],
+  [/tnseq|rnaseq|proteomics/i, 'Experiments & data', '#0D9488', '📊'],
+  [/sequencing/i, 'Experiments & data', '#4F46E5', '🧾'],
+  [/genelist|gene list/i, 'Experiments & data', '#65A30D', '📜'],
+  [/reference.?genome/i, 'Experiments & data', '#16A34A', '🗺️'],
+  [/muropeptide/i, 'Experiments & data', '#E11D48', '⚖️'],
+  [/database/i, 'Experiments & data', '#9333EA', '🗄️'],
+  [/synechocystis|raik/i, 'Experiments & data', '#0284C7', '🌿'],
+  [/collaboration/i, 'Experiments & data', '#BE123C', '🤝'],
+  [/order/i, 'Lab admin', '#CA8A04', '🛒'],
+  [/logbook/i, 'Lab admin', '#475569', '📅'],
+  [/member/i, 'Lab admin', '#2563EB', '👥'],
+  [/service/i, 'Lab admin', '#64748B', '🛠️'],
+  [/competent/i, 'Lab admin', '#0E7490', '❄️'],
+  [/travel|grant/i, 'Lab admin', '#A16207', '✈️'],
+  [/spare part/i, 'Lab admin', '#57534E', '⚙️'],
+  [/pipette/i, 'Lab admin', '#6D28D9', '💧'],
+];
+const GROUPS = ['Collections', 'Experiments & data', 'Lab admin', 'Other'];
+const SPARE = ['#0F766E','#9D174D','#1D4ED8','#B91C1C','#4D7C0F','#7E22CE','#C2410C','#0369A1'];
+function decorate(f) {
+  const i = RULES.findIndex(r => r[0].test(f.name));
+  if (i >= 0) Object.assign(f, { group: RULES[i][1], color: RULES[i][2], icon: RULES[i][3], order: i });
+  else {
+    let h = 0; for (const ch of f.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    Object.assign(f, { group: 'Other', color: SPARE[h % SPARE.length], icon: '📄', order: 999 });
+  }
+  f.title = f.name.replace(/\.(xlsx|csv)$/i, '');
+  return f;
+}
+
+/* ---------------- Text search helpers ---------------- */
+// Lower-case, strip accents, and treat Δ/∆ as "d" so "dldtA" finds "ΔldtA".
+const norm = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[∆Δδ]/g, 'd').toLowerCase();
+function parseQuery(q) {
+  const out = []; const re = /"([^"]+)"|(\S+)/g; let m;
+  while ((m = re.exec(q || ''))) { const t = norm(m[1] || m[2]).trim(); if (t) out.push(t); }
+  return out;
+}
+const matchRec = (rec, terms) => terms.every(t => rec.t.includes(t));
+// Rank: a cell that equals the search word scores highest, then cells that start with it.
+function score(rec, terms) {
+  let s = 0;
+  for (const c of rec.c) { if (!c) continue; const n = norm(c).trim(); for (const t of terms) { if (n === t) s += 10; else if (n.startsWith(t)) s += 1; } }
+  return s;
+}
+function rankRecs(recs, terms) {
+  if (!terms.length || recs.length < 2 || recs.length > 5000) return recs;
+  return recs.map((r, i) => ({ r, i, s: score(r, terms) })).sort((a, b) => b.s - a.s || a.i - b.i).map(x => x.r);
+}
+function hlRegex(terms) {
+  if (!terms.length) return null;
+  const parts = [...terms].sort((a, b) => b.length - a.length).map(t =>
+    t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/d/g, '[dΔ∆δ]'));
+  try { return new RegExp('(' + parts.join('|') + ')', 'gi'); } catch { return null; }
+}
+function hl(text, rx) {
+  const s = String(text ?? '');
+  if (!rx || !s) return esc(s);
+  let out = '', last = 0; rx.lastIndex = 0; let m;
+  while ((m = rx.exec(s))) { if (!m[0]) { rx.lastIndex++; continue; } out += esc(s.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; }
+  return out + esc(s.slice(last));
+}
+
+/* ---------------- Turning raw sheet rows into searchable records ---------------- */
+const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+function findHeader(rows) {
+  const cnt = r => r.reduce((n, v) => n + (v !== '' ? 1 : 0), 0);
+  let maxc = 0; for (let i = 0; i < Math.min(rows.length, 40); i++) maxc = Math.max(maxc, cnt(rows[i]));
+  if (maxc < 2) return -1;
+  for (let i = 0; i < Math.min(rows.length, 12); i++) {
+    const r = rows[i]; const n = cnt(r);
+    if (n >= Math.max(2, Math.ceil(maxc * 0.5))) {
+      const txt = r.filter(v => v !== '' && isNaN(Number(v))).length;
+      if (txt >= n * 0.6) return i;
+    }
+  }
+  return -1;
+}
+function prepTab(raw) {
+  const rows = (raw.rows || []).map(r => (r || []).map(v => (v == null ? '' : String(v)).trim()));
+  const h = findHeader(rows);
+  const width = rows.reduce((m, r) => Math.max(m, r.length), 0);
+  const head = h >= 0 ? rows[h] : [];
+  const dataRows = [];
+  for (let i = h + 1; i < rows.length; i++) if (rows[i].some(v => v !== '')) dataRows.push(i);
+  // keep only columns that have a header or any data
+  const keep = [];
+  for (let c = 0; c < width; c++) {
+    if ((head[c] || '') !== '' || dataRows.some(i => (rows[i][c] || '') !== '')) keep.push(c);
+  }
+  const seen = {};
+  const headers = keep.map(c => {
+    let n = (head[c] || '').replace(/\s+/g, ' ') || 'Column ' + colName(c);
+    if (seen[n]) n = n + ' (' + (++seen[n]) + ')'; else seen[n] = 1;
+    return n;
+  });
+  const recs = dataRows.map(i => {
+    const c = keep.map(k => rows[i][k] || '');
+    return { r: i + 1, c, t: norm(c.join(' \u2502 ')) };
+  });
+  const notes = h > 0 ? rows.slice(0, h).map(r => r.filter(v => v !== '').join('  ·  ')).filter(Boolean).join('\n') : '';
+  return { name: raw.name, gid: raw.gid, hidden: !!raw.hidden, headers, recs, notes, cols: keep };
+}
+function processFile(stored) {
+  const f = decorate({ ...stored });
+  f.tabs = (stored.tabs || []).map(prepTab);
+  f.rowCount = f.tabs.reduce((n, t) => n + t.recs.length, 0);
+  return f;
+}
+const visibleTabs = f => f.tabs.map((t, i) => ({ t, i })).filter(x => S.set.showHidden || !x.t.hidden);
+function firstVisibleTab(f) { if (!f) return 0; const v = visibleTabs(f); return v.length ? v[0].i : 0; }
+
+/* ---------------- Excel (.xlsx) reader — built in, no libraries ---------------- */
+async function unzip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('Not a valid .xlsx file');
+  const n = dv.getUint16(eocd + 10, true); let off = dv.getUint32(eocd + 16, true);
+  const entries = {};
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true);
+    const nl = dv.getUint16(off + 28, true), el = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true), lho = dv.getUint32(off + 42, true);
+    entries[dec.decode(u8.subarray(off + 46, off + 46 + nl))] = { method, csize, lho };
+    off += 46 + nl + el + cl;
+  }
+  return {
+    async text(name) {
+      const e = entries[name]; if (!e) return null;
+      const start = e.lho + 30 + dv.getUint16(e.lho + 26, true) + dv.getUint16(e.lho + 28, true);
+      const data = u8.subarray(start, start + e.csize);
+      if (e.method === 0) return dec.decode(data);
+      if (e.method !== 8) throw new Error('Unsupported compression in .xlsx');
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return dec.decode(await new Response(stream).arrayBuffer());
+    }
+  };
+}
+async function parseXlsx(buf) {
+  const z = await unzip(buf), P = new DOMParser();
+  const xml = async n => { const t = await z.text(n); return t ? P.parseFromString(t, 'application/xml') : null; };
+  const all = (d, tag) => d ? Array.from(d.getElementsByTagNameNS('*', tag)) : [];
+  const wb = await xml('xl/workbook.xml'), rels = await xml('xl/_rels/workbook.xml.rels');
+  const relMap = {}; all(rels, 'Relationship').forEach(r => relMap[r.getAttribute('Id')] = r.getAttribute('Target'));
+  const wpr = all(wb, 'workbookPr')[0]; const d1904 = wpr && /^(1|true)$/.test(wpr.getAttribute('date1904') || '');
+  const ss = all(await xml('xl/sharedStrings.xml'), 'si').map(si => all(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join(''));
+  const st = await xml('xl/styles.xml');
+  const fmts = {}; all(st, 'numFmt').forEach(f => fmts[f.getAttribute('numFmtId')] = f.getAttribute('formatCode') || '');
+  const xfsEl = all(st, 'cellXfs')[0];
+  const xfs = xfsEl ? Array.from(xfsEl.children).filter(e => e.localName === 'xf').map(x => +x.getAttribute('numFmtId') || 0) : [];
+  const clean = c => (c || '').replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, '');
+  const DATE_IDS = [14,15,16,17,22,27,28,29,30,31,34,35,36,50,51,52,53,54,55,56,57,58], TIME_IDS = [18,19,20,21,22,32,33,45,46,47];
+  const hasDate = id => fmts[id] ? /[dy]/i.test(clean(fmts[id])) || /m/i.test(clean(fmts[id]).replace(/h+[^a-z]*m+|m+[^a-z]*s+/gi, '')) : DATE_IDS.includes(id);
+  const hasTime = id => fmts[id] ? /[hs]/i.test(clean(fmts[id])) : TIME_IDS.includes(id);
+  const isDate = id => fmts[id] ? !/general/i.test(fmts[id]) && (hasDate(id) || hasTime(id)) : (DATE_IDS.includes(id) || TIME_IDS.includes(id));
+  const decimals = id => ({ 2: 2, 4: 2, 10: 2, 11: 2 })[id] ?? (/^[#,]*0\.(0+)(%?)$/.exec(clean(fmts[id])) || [])[1]?.length;
+  const pad = n => String(n).padStart(2, '0');
+  const fmtDate = (v, id) => {
+    const ms = Math.round(((d1904 ? v + 1462 : v) - 25569) * 86400000);
+    const d = new Date(ms); if (isNaN(d)) return String(v);
+    const ds = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+    const ts = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+    if (!hasDate(id) && hasTime(id)) return ts;
+    return hasTime(id) && (v % 1) ? ds + ' ' + ts : ds;
+  };
+  const fmtNum = (v, id) => {
+    const code = fmts[id] || '';
+    if (id === 9 || id === 10 || /%/.test(clean(code))) return +(v * 100).toPrecision(10) + '%';
+    const dp = decimals(id);
+    if (dp != null) return v.toFixed(dp);
+    return Number.isInteger(v) ? String(v) : String(+v.toPrecision(12));
+  };
+  const colIdx = ref => { let n = 0; for (const ch of ref) { const c = ch.charCodeAt(0); if (c < 65 || c > 90) break; n = n * 26 + (c - 64); } return n - 1; };
+  const tabs = [];
+  for (const sh of all(wb, 'sheet')) {
+    const rid = Array.from(sh.attributes).find(a => a.localName === 'id' && a.name !== 'sheetId')?.value;
+    let target = relMap[rid]; if (!target) continue;
+    const path = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+    const doc = await xml(path);
+    const rows = [];
+    for (const row of all(doc, 'row')) {
+      const ri = (+row.getAttribute('r') || rows.length + 1) - 1; const arr = [];
+      for (const c of row.children) {
+        if (c.localName !== 'c') continue;
+        const ref = c.getAttribute('r'); const col = ref ? colIdx(ref) : arr.length;
+        const t = c.getAttribute('t'); const vEl = Array.from(c.children).find(e => e.localName === 'v'); const v = vEl ? vEl.textContent : null;
+        let val = '';
+        if (t === 's') val = ss[+v] ?? '';
+        else if (t === 'inlineStr') val = all(c, 't').map(x => x.textContent).join('');
+        else if (t === 'str' || t === 'e') val = v ?? '';
+        else if (t === 'b') val = v === '1' ? 'TRUE' : 'FALSE';
+        else if (v != null && v !== '') {
+          const num = +v; const fid = xfs[+c.getAttribute('s') || 0] || 0;
+          val = isNaN(num) ? v : (isDate(fid) ? fmtDate(num, fid) : fmtNum(num, fid));
+        }
+        arr[col] = val;
+      }
+      rows[ri] = arr;
+    }
+    const full = Array.from({ length: rows.length }, (_, i) => Array.from({ length: (rows[i] || []).length }, (_, j) => (rows[i] || [])[j] ?? ''));
+    tabs.push({ name: sh.getAttribute('name'), hidden: !!sh.getAttribute('state') && sh.getAttribute('state') !== 'visible', rows: full });
+  }
+  return tabs;
+}
+function parseCsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return [{ name: 'Sheet1', rows }];
+}
+function b64ToBuf(b64) { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+
+/* ---------------- Local cache (IndexedDB) ---------------- */
+const DB = {
+  db: null,
+  open() { return new Promise((res, rej) => { const r = indexedDB.open('cava-lab-files', 1); r.onupgradeneeded = () => { r.result.createObjectStore('files', { keyPath: 'id' }); r.result.createObjectStore('meta'); }; r.onsuccess = () => { DB.db = r.result; res(); }; r.onerror = () => rej(r.error); }); },
+  run(store, mode, fn) { return new Promise((res, rej) => { const t = DB.db.transaction(store, mode); const req = fn(t.objectStore(store)); t.oncomplete = () => res(req ? req.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); },
+  all() { return DB.run('files', 'readonly', s => s.getAll()); },
+  put(v) { return DB.run('files', 'readwrite', s => s.put(v)); },
+  del(id) { return DB.run('files', 'readwrite', s => s.delete(id)); },
+  clear() { return Promise.all([DB.run('files', 'readwrite', s => s.clear()), DB.run('meta', 'readwrite', s => s.clear())]); },
+  getMeta(k) { return DB.run('meta', 'readonly', s => s.get(k)); },
+  setMeta(k, v) { return DB.run('meta', 'readwrite', s => s.put(v, k)); },
+};
+
+/* ---------------- Talking to the bridge ---------------- */
+async function api(action, extra = {}) {
+  const { url, key } = S.set;
+  if (!url || !key) throw new Error('Add the bridge address and password in Settings first.');
+  const u = new URL(url.trim());
+  u.searchParams.set('action', action); u.searchParams.set('key', key);
+  for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v);
+  let res;
+  try { res = await fetch(u.toString(), { redirect: 'follow' }); }
+  catch (e) { throw new Error('Could not reach the bridge (check the address and your internet connection).'); }
+  const text = await res.text();
+  let data; try { data = JSON.parse(text); }
+  catch { throw new Error('The bridge sent back a web page instead of data. In Apps Script, check the deployment: "Execute as: Me" and "Who has access: Anyone".'); }
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+async function toStored(listEntry, data) {
+  let tabs;
+  if (data.kind === 'gsheet') tabs = data.tabs;
+  else if (data.kind === 'xlsx') tabs = await parseXlsx(b64ToBuf(data.b64));
+  else if (data.kind === 'csv') tabs = parseCsv(data.text || '');
+  else throw new Error('Unknown file type');
+  return { id: listEntry.id, name: listEntry.name, kind: data.kind, path: listEntry.path || '', modified: data.modified || listEntry.modified,
+           size: listEntry.size, owner: listEntry.owner || '', url: listEntry.url || '', tabs };
+}
+
+async function refresh(force = false) {
+  if (S.busy) return;
+  if (!S.set.url || !S.set.key) { toast('First add your bridge address and password.'); openSettings(); return; }
+  S.busy = true; setBusy(true, 'Checking the LAB FILES folder…', 0.03);
+  const errors = []; let updated = 0, same = 0;
+  try {
+    const list = await api('list');
+    const known = new Map(S.files.map(f => [f.id, f]));
+    const todo = list.files.filter(e => force || !known.has(e.id) || known.get(e.id).modified !== e.modified);
+    same = list.files.length - todo.length;
+    let done = 0; const q = [...todo];
+    const worker = async () => {
+      while (q.length) {
+        const e = q.shift();
+        setBusy(true, `Downloading ${done + 1}/${todo.length}: ${e.name}`, 0.05 + 0.9 * done / Math.max(1, todo.length));
+        try {
+          const stored = await toStored(e, await api('file', { id: e.id }));
+          await DB.put(stored);
+          const p = processFile(stored); const i = S.files.findIndex(f => f.id === p.id);
+          if (i >= 0) S.files[i] = p; else S.files.push(p);
+          updated++;
+        } catch (err) { errors.push(`${e.name}: ${err.message}`); }
+        done++;
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    // remove files that left the folder
+    const ids = new Set(list.files.map(f => f.id));
+    for (const f of S.files.filter(f => !ids.has(f.id))) await DB.del(f.id);
+    S.files = S.files.filter(f => ids.has(f.id));
+    for (const f of S.files) { const e = list.files.find(x => x.id === f.id); if (e) { f.url = e.url || f.url; f.path = e.path; } }
+    sortFiles();
+    S.meta.lastRefresh = new Date().toISOString(); S.meta.folder = list.folder;
+    await DB.setMeta('info', S.meta);
+    toast(errors.length ? `Refreshed with ${errors.length} problem(s) — see the home page.` : `Up to date · ${updated} file(s) updated, ${same} unchanged`);
+  } catch (err) {
+    errors.push(err.message); toast('Refresh failed: ' + err.message, 6000);
+  } finally {
+    S.meta.lastErrors = errors; S.busy = false; setBusy(false); render();
+  }
+}
+function sortFiles() { S.files.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.order - b.order || a.title.localeCompare(b.title)); }
+function setBusy(on, msg = '', frac = 0) {
+  const btn = $('#refreshBtn'); btn.disabled = on; btn.querySelector('span').textContent = on ? 'Refreshing…' : 'Refresh';
+  $('#progress i').style.width = on ? Math.round(frac * 100) + '%' : '0';
+  if (on) $('#sidefoot').innerHTML = `<div class="pill">⏳ ${esc(msg)}</div>`; else renderFoot();
+}
+
+/* ---------------- Rendering: sidebar ---------------- */
+function renderNav() {
+  const r = route();
+  let h = `<button class="navitem home ${r.type === 'home' ? 'active' : ''}" data-act="home"><span class="ic">🏠</span><span class="nm">Home</span></button>`;
+  for (const g of GROUPS) {
+    const fs = S.files.filter(f => f.group === g); if (!fs.length) continue;
+    h += `<div class="navgroup">${esc(g)}</div>`;
+    for (const f of fs) h += `<button class="navitem ${r.type === 'file' && r.id === f.id ? 'active' : ''}" style="--c:${f.color}" data-act="open" data-id="${f.id}" title="${esc(f.title)}${f.path ? ' — in ' + esc(f.path) : ''}"><span class="ic">${f.icon}</span><span class="nm">${esc(f.title)}</span><span class="ct">${fmtN(f.rowCount)}</span></button>`;
+  }
+  $('#nav').innerHTML = h;
+}
+function ago(iso) {
+  if (!iso) return 'never'; const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+  return new Date(iso).toLocaleString();
+}
+function renderFoot() {
+  $('#sidefoot').innerHTML = S.files.length
+    ? `Updated <b>${ago(S.meta.lastRefresh)}</b><br>${S.files.length} files · ${fmtN(S.files.reduce((n, f) => n + f.rowCount, 0))} rows<br><span class="hint">Saved on this computer — works offline</span>`
+    : 'No data yet — press <b>Refresh</b>.';
+}
+
+/* ---------------- Routing ---------------- */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('f/')) { const [, id, t] = h.split('/'); if (byId(id)) return { type: 'file', id, tab: t === undefined ? null : +t }; }
+  return { type: 'home' };
+}
+function go(hash) { document.body.classList.remove('nav-open'); if (location.hash === hash) render(); else location.hash = hash; }
+window.addEventListener('hashchange', render);
+
+function render() {
+  renderNav(); renderFoot();
+  const r = route();
+  if (r.type === 'file') renderFile(r.id, r.tab); else renderHome();
+}
+
+/* ---------------- Rendering: home ---------------- */
+const SEARCH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+function renderHome() {
+  $('#crumbs').innerHTML = 'Home';
+  view.innerHTML = `
+    <div class="hero">
+      <img class="hero-mark" src="icons/mark.svg" alt="">
+      <div><h1>Cava Lab files</h1>
+      <p>All the LAB FILES spreadsheets in one place: strains, plasmids, primers, PG samples, sequencing, orders and more. Search everything at once, or open a file on the left.</p></div>
+    </div>
+    <div class="bigsearch">${SEARCH_SVG}<input id="uq" type="search" placeholder="Search everything…  e.g.  FC12   pBAD33   ldtA   Myxococcus" value="${esc(S.homeQ)}" autocomplete="off"><kbd>/</kbd></div>
+    <div class="chiprow" id="ugroups"></div>
+    <div id="uresults"></div>
+    <div id="dash"></div>`;
+  $('#uq').addEventListener('input', debounce(e => { S.homeQ = e.target.value; renderUniversal(); }, 180));
+  renderUniversal();
+  if (!S.homeQ) setTimeout(() => $('#uq')?.focus({ preventScroll: true }), 0);
+}
+function renderDash() {
+  const el = $('#dash'); if (!el) return;
+  if (!S.files.length) {
+    el.innerHTML = `<div class="panel welcome"><h2 style="margin-top:0">Welcome 👋</h2>
+      <p>The app is installed, but it has no data yet. To connect it to the LAB FILES folder:</p>
+      <ol><li>Set up the Google <b>bridge script</b> (see the README that came with the app — about 5 minutes, once).</li>
+      <li>Open <a href="#" data-act="settings">Settings</a> and paste the bridge address and your password.</li>
+      <li>Press <b>Refresh</b>. Every spreadsheet is downloaded and saved on this computer.</li></ol>
+      ${errorsBox()}</div>`;
+    return;
+  }
+  const tabs = S.files.reduce((n, f) => n + f.tabs.length, 0), rows = S.files.reduce((n, f) => n + f.rowCount, 0);
+  let h = errorsBox() + `<div class="stats">
+    <div class="stat"><b>${S.files.length}</b><span>spreadsheets</span></div>
+    <div class="stat"><b>${fmtN(tabs)}</b><span>sheet tabs</span></div>
+    <div class="stat"><b>${fmtN(rows)}</b><span>rows of data</span></div>
+    <div class="stat"><b style="font-size:16px;padding:4px 0">${esc(ago(S.meta.lastRefresh))}</b><span>last refresh</span></div></div>`;
+  h += myStrainsPanel();
+  for (const g of GROUPS) {
+    const fs = S.files.filter(f => f.group === g); if (!fs.length) continue;
+    h += `<div class="gtitle">${esc(g)}</div><div class="grid">` + fs.map(f => `
+      <button class="card" style="--c:${f.color}" data-act="open" data-id="${f.id}">
+        <div class="top"><span class="ic">${f.icon}</span><b>${esc(f.title)}</b></div>
+        <div class="meta"><span>${fmtN(f.rowCount)} rows</span><span>${f.tabs.length} tab${f.tabs.length === 1 ? '' : 's'}</span><span>edited ${esc(shortDate(f.modified))}</span></div>
+        ${f.path ? `<div class="meta">📁 ${esc(f.path)}</div>` : ''}
+      </button>`).join('') + `</div>`;
+  }
+  el.innerHTML = h;
+}
+function errorsBox() {
+  const e = S.meta.lastErrors || []; if (!e.length) return '';
+  return `<div class="panel" style="border-color:var(--red)"><div class="panel-b"><b class="bad">Last refresh had problems:</b><ul>${e.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+}
+const shortDate = iso => iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+
+/* My strains panel */
+function findMy() {
+  const name = norm(S.set.myTab || '').trim(); if (!name) return null;
+  const cands = S.files.filter(f => /strain collection/i.test(f.name)).concat(S.files.filter(f => !/strain collection/i.test(f.name)));
+  for (const f of cands) { const ti = f.tabs.findIndex(t => norm(t.name).trim() === name); if (ti >= 0) return { file: f, ti }; }
+  return null;
+}
+function myStrainsPanel() {
+  const m = findMy();
+  if (!m) return `<div class="panel"><div class="panel-h"><span class="ic">⭐</span><h2>My strains</h2></div>
+    <div class="panel-b hint">No tab called “${esc(S.set.myTab)}” was found. Set your tab name in <a href="#" data-act="settings">Settings</a>.</div></div>`;
+  return `<div class="panel" style="--c:${m.file.color}">
+    <div class="panel-h" style="--c:${m.file.color}"><span class="ic">⭐</span><h2>My strains <span class="hint" style="font-weight:500">· “${esc(m.file.tabs[m.ti].name)}” tab in ${esc(m.file.title)}</span></h2>
+      <button class="btn" data-act="openTab" data-id="${m.file.id}" data-t="${m.ti}">Open full tab →</button></div>
+    <div class="panel-b">
+      <div class="search" style="--c:${m.file.color}">${SEARCH_SVG}<input id="myq" type="search" placeholder="Search my strains…" value="${esc(S.my.q)}" autocomplete="off"></div>
+      <div data-ctx="my">${tableBlock('my')}</div>
+    </div></div>`;
+}
+
+/* Universal search */
+function renderUniversal() {
+  const terms = parseQuery(S.homeQ), res = $('#uresults'), gEl = $('#ugroups'), dash = $('#dash');
+  if (!terms.length) { res.innerHTML = ''; gEl.innerHTML = ''; dash.style.display = ''; renderDash(); bindMy(); return; }
+  dash.style.display = 'none';
+  const rx = hlRegex(terms);
+  const hits = []; let total = 0;
+  for (const f of S.files) {
+    const ft = { f, tabs: [], n: 0 };
+    for (const { t, i } of visibleTabs(f)) {
+      const m = []; for (const rec of t.recs) if (matchRec(rec, terms)) m.push(rec);
+      if (m.length) { const ranked = rankRecs(m, terms); const best = ranked.length ? score(ranked[0], terms) : 0; ft.tabs.push({ t, i, m: ranked, best }); ft.n += m.length; ft.best = Math.max(ft.best || 0, best); }
+    }
+    if (ft.n) { hits.push(ft); total += ft.n; }
+  }
+  const groupsHit = GROUPS.filter(g => hits.some(h => h.f.group === g));
+  if (S.ugroup !== 'all' && !groupsHit.includes(S.ugroup)) S.ugroup = 'all';
+  gEl.innerHTML = [`<button class="chip ${S.ugroup === 'all' ? 'active' : ''}" data-act="ugroup" data-g="all">All <span class="n">${fmtN(total)}</span></button>`]
+    .concat(groupsHit.map(g => `<button class="chip ${S.ugroup === g ? 'active' : ''}" data-act="ugroup" data-g="${esc(g)}">${esc(g)} <span class="n">${fmtN(hits.filter(h => h.f.group === g).reduce((n, h) => n + h.n, 0))}</span></button>`)).join('');
+  const shown = hits.filter(h => S.ugroup === 'all' || h.f.group === S.ugroup).sort((a, b) => (b.best >= 10) - (a.best >= 10) || b.n - a.n);
+  if (!shown.length) { res.innerHTML = `<div class="panel empty">No matches for <b>${esc(S.homeQ)}</b> in any file.<br><span class="hint">Tip: try fewer words, or part of a name (e.g. “pbp1” instead of “∆pbp1V”).</span></div>`; return; }
+  let budget = 400, h = `<div class="rsum">${fmtN(total)} matching rows in ${hits.length} file(s). Click a row to see all its details.</div>`;
+  for (const fh of shown) {
+    h += `<div class="rfile" style="--c:${fh.f.color}"><div class="rfile-h" data-act="open" data-id="${fh.f.id}"><span>${fh.f.icon}</span><b>${esc(fh.f.title)}</b><span class="pill">${fmtN(fh.n)}</span></div>`;
+    for (const tb of fh.tabs.sort((a, b) => (b.best >= 10) - (a.best >= 10) || b.m.length - a.m.length)) {
+      const per = Math.min(tb.m.length, budget > 0 ? (fh.tabs.length > 3 ? 3 : 5) : 0);
+      h += `<div class="rtab"><div class="rtab-h">Tab <strong>${esc(tb.t.name)}</strong> · ${fmtN(tb.m.length)} match${tb.m.length === 1 ? '' : 'es'}
+            <a data-act="seeAll" data-id="${fh.f.id}" data-t="${tb.i}">See all in this tab →</a></div>`;
+      for (const rec of tb.m.slice(0, per)) h += resultItem(fh.f, tb.i, tb.t, rec, terms, rx);
+      budget -= per;
+      h += `</div>`;
+    }
+    h += `</div>`;
+  }
+  res.innerHTML = h;
+}
+function resultItem(f, ti, t, rec, terms, rx) {
+  const ids = []; for (let k = 0; k < rec.c.length && ids.length < 2; k++) if (rec.c[k] && k < 5) ids.push(k);
+  const fields = []; for (let k = 0; k < rec.c.length && fields.length < 4; k++) {
+    if (!rec.c[k] || ids.includes(k)) continue; const n = norm(rec.c[k]); if (terms.some(x => n.includes(x))) fields.push(k);
+  }
+  if (!fields.length) for (let k = 0; k < rec.c.length && fields.length < 2; k++) if (rec.c[k] && !ids.includes(k)) fields.push(k);
+  return `<button class="ritem" data-act="row" data-id="${f.id}" data-t="${ti}" data-r="${rec.r}">
+    <div class="id">${ids.map(k => hl(rec.c[k], rx)).join(' · ') || '(no name)'}<small>row ${rec.r}</small></div>
+    ${fields.map(k => `<span class="f"><i>${esc(t.headers[k])}:</i> ${hl(trunc(rec.c[k], 140), rx)}</span>`).join('')}</button>`;
+}
+const trunc = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
+
+/* ---------------- Rendering: one file ---------------- */
+function renderFile(id, tabFromHash) {
+  const f = byId(id), st = fst(id);
+  if (tabFromHash != null && f.tabs[tabFromHash] && tabFromHash !== st.tab) { st.tab = tabFromHash; st.page = 0; st.sort = null; }
+  if (!f.tabs[st.tab]) st.tab = firstVisibleTab(f);
+  $('#crumbs').innerHTML = `<span>${esc(f.group)} › </span>${esc(f.title)}`;
+  const gLink = f.kind === 'gsheet' ? `https://docs.google.com/spreadsheets/d/${f.id}/edit` : (f.url || `https://drive.google.com/file/d/${f.id}/view`);
+  view.innerHTML = `
+    <div class="banner" style="--c:${f.color}"><span class="ic">${f.icon}</span>
+      <div style="flex:1;min-width:0"><h1>${esc(f.title)}</h1>
+      <div class="meta"><span>${fmtN(f.rowCount)} rows</span><span>${f.tabs.length} tab${f.tabs.length === 1 ? '' : 's'}</span>
+        <span>last edited ${esc(shortDate(f.modified))}</span>${f.path ? `<span>📁 ${esc(f.path)}</span>` : ''}
+        <span>${f.kind === 'gsheet' ? 'Google Sheet' : f.kind.toUpperCase() + ' file'}</span>
+        <a href="${esc(gLink)}" target="_blank" rel="noopener">Open in Google ↗</a></div></div></div>
+    <div class="searchrow" style="--c:${f.color}">
+      <div class="search">${SEARCH_SVG}<input id="fq" type="search" placeholder="Search in ${esc(f.title)} (all tabs)…" value="${esc(st.q)}" autocomplete="off"><kbd>/</kbd></div>
+    </div>
+    <div class="subtabs" id="subtabs"></div>
+    <div id="fnotes"></div>
+    <div data-ctx="f:${f.id}"></div>`;
+  $('#fq').addEventListener('input', debounce(e => { st.q = e.target.value; st.page = 0; renderSubtabs(f); refreshTable('f:' + f.id); }, 160));
+  renderSubtabs(f); refreshTable('f:' + f.id);
+  view.scrollTop = 0;
+}
+function renderSubtabs(f) {
+  const st = fst(f.id), terms = parseQuery(st.q), vt = visibleTabs(f);
+  const el = $('#subtabs'); if (!el) return;
+  if (vt.length <= 1 && !terms.length) { el.innerHTML = ''; }
+  else el.innerHTML = vt.map(({ t, i }) => {
+    const n = terms.length ? t.recs.reduce((c, r) => c + (matchRec(r, terms) ? 1 : 0), 0) : t.recs.length;
+    return `<button class="chip ${i === st.tab ? 'active' : ''} ${terms.length && !n ? 'zero' : ''} ${t.hidden ? 'hiddentab' : ''}" style="--c:${f.color}" data-act="tab" data-id="${f.id}" data-t="${i}" title="${t.hidden ? 'Hidden tab in the spreadsheet' : ''}">${esc(t.name)} <span class="n">${fmtN(n)}</span></button>`;
+  }).join('');
+  const t = f.tabs[st.tab];
+  $('#fnotes').innerHTML = t && t.notes ? `<details class="notes" open><summary>Notes at the top of this tab</summary>${esc(t.notes)}</details>` : '';
+}
+
+/* ---------------- Table (used by file view and My strains) ---------------- */
+function ctxOf(key) {
+  if (key === 'my') { const m = findMy(); return m && { key, f: m.file, ti: m.ti, st: S.my, size: 25 }; }
+  const id = key.slice(2), f = byId(id); return f && { key, f, ti: fst(id).tab, st: fst(id), size: +S.set.pageSize || 100 };
+}
+function rowsFor(ctx) {
+  const t = ctx.f.tabs[ctx.ti], terms = parseQuery(ctx.st.q);
+  let recs = terms.length ? t.recs.filter(r => matchRec(r, terms)) : t.recs;
+  const s = ctx.st.sort;
+  if (!(s && s.col != null)) recs = rankRecs(recs, terms);
+  if (s && s.col != null) {
+    const k = s.col, dir = s.dir;
+    const coll = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+    recs = [...recs].sort((a, b) => {
+      const x = a.c[k], y = b.c[k];
+      if (x === '' && y !== '') return 1; if (y === '' && x !== '') return -1;
+      const nx = Number(x), ny = Number(y);
+      const r = (!isNaN(nx) && !isNaN(ny) && x !== '' && y !== '') ? nx - ny : coll.compare(x, y);
+      return r * dir;
+    });
+  }
+  return { t, recs, terms };
+}
+function tableBlock(key) {
+  const ctx = ctxOf(key); if (!ctx) return '';
+  const { t, recs, terms } = rowsFor(ctx);
+  if (!t) return `<div class="empty">This file has no tabs.</div>`;
+  const size = ctx.size, pages = Math.max(1, Math.ceil(recs.length / size));
+  if (ctx.st.page >= pages) ctx.st.page = pages - 1;
+  const p = ctx.st.page, slice = recs.slice(p * size, p * size + size), rx = hlRegex(terms);
+  const s = ctx.st.sort || {};
+  let h = `<div class="tbar"><span><b>${fmtN(recs.length)}</b> ${terms.length ? 'matching ' : ''}row${recs.length === 1 ? '' : 's'}${terms.length ? ` of ${fmtN(t.recs.length)}` : ''} · tab <b>${esc(t.name)}</b></span>
+    <span class="sp"></span>
+    <button class="btn" data-act="csv" data-ctx-key="${key}" title="Download these rows as a CSV file">⬇ CSV</button>
+    <span class="pager"><button data-act="page" data-ctx-key="${key}" data-p="${p - 1}" ${p <= 0 ? 'disabled' : ''}>‹</button>
+      <span>page ${p + 1} / ${pages}</span>
+      <button data-act="page" data-ctx-key="${key}" data-p="${p + 1}" ${p >= pages - 1 ? 'disabled' : ''}>›</button></span></div>`;
+  if (!t.recs.length) return h + `<div class="twrap" style="--c:${ctx.f.color}"><div class="empty">This tab is empty.</div></div>`;
+  if (!recs.length) {
+    let other = '';
+    if (key !== 'my') {
+      const elsewhere = visibleTabs(ctx.f).filter(x => x.i !== ctx.ti).map(x => ({ ...x, n: x.t.recs.reduce((c, r) => c + (matchRec(r, terms) ? 1 : 0), 0) })).filter(x => x.n);
+      if (elsewhere.length) other = '<br>Found in other tabs: ' + elsewhere.map(x => `<a data-act="tab" data-id="${ctx.f.id}" data-t="${x.i}">${esc(x.t.name)} (${x.n})</a>`).join(', ');
+    }
+    return h + `<div class="twrap" style="--c:${ctx.f.color}"><div class="empty">No rows in this tab match <b>${esc(ctx.st.q)}</b>.${other}</div></div>`;
+  }
+  h += `<div class="twrap" style="--c:${ctx.f.color}"><table><thead><tr><th class="rn" title="Row number in the spreadsheet">Row</th>`;
+  t.headers.forEach((hd, k) => { h += `<th data-act="sort" data-ctx-key="${key}" data-col="${k}" title="Sort by ${esc(hd)}">${esc(hd)}<span class="s">${s.col === k ? (s.dir > 0 ? '▲' : '▼') : ''}</span></th>`; });
+  h += `</tr></thead><tbody>`;
+  for (const r of slice) {
+    h += `<tr data-act="row" data-id="${ctx.f.id}" data-t="${ctx.ti}" data-r="${r.r}"><td class="rn">${r.r}</td>`;
+    for (const v of r.c) h += `<td title="${v.length > 40 ? esc(trunc(v, 600)) : ''}">${hl(trunc(v, 300), rx)}</td>`;
+    h += `</tr>`;
+  }
+  return h + `</tbody></table></div>`;
+}
+function refreshTable(key) { const el = document.querySelector(`[data-ctx="${CSS.escape(key)}"]`); if (el) el.innerHTML = tableBlock(key); }
+function bindMy() { const i = $('#myq'); if (i) i.addEventListener('input', debounce(e => { S.my.q = e.target.value; S.my.page = 0; refreshTable('my'); }, 160)); }
+function downloadCsv(key) {
+  const ctx = ctxOf(key); const { t, recs } = rowsFor(ctx);
+  const cell = v => /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const lines = [['Row', ...t.headers].map(cell).join(',')].concat(recs.map(r => [String(r.r), ...r.c].map(cell).join(',')));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `${ctx.f.title} - ${t.name}`.replace(/[^\w .-]+/g, '_') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ---------------- Row details drawer ---------------- */
+let drawerShowEmpty = false, drawerCur = null;
+function openRow(id, ti, r) {
+  const f = byId(id), t = f && f.tabs[ti], rec = t && t.recs.find(x => x.r === r); if (!rec) return;
+  drawerCur = { id, ti, r };
+  const d = $('#drawer'); d.style.setProperty('--c', f.color);
+  const sheetUrl = f.kind === 'gsheet' ? `https://docs.google.com/spreadsheets/d/${f.id}/edit#gid=${t.gid}&range=${r}:${r}` : (f.url || `https://drive.google.com/file/d/${f.id}/view`);
+  const title = rec.c.filter(Boolean).slice(0, 2).join(' · ') || `Row ${r}`;
+  const fields = t.headers.map((hd, k) => ({ hd, v: rec.c[k] })).filter(x => drawerShowEmpty || x.v);
+  d.innerHTML = `
+    <div class="dh"><button class="x" data-act="closeDrawer" title="Close (Esc)">✕</button>
+      <small>${f.icon} ${esc(f.title)} › ${esc(t.name)} › row ${r}</small><h3>${esc(title)}</h3></div>
+    <div class="db">${fields.map(x => `<div class="fld ${x.v ? '' : 'emptyf'}"><i>${esc(x.hd)}</i><div>${x.v ? linkify(x.v) : 'empty'}</div></div>`).join('')}
+      <p class="hint"><label><input type="checkbox" data-act="toggleEmpty" ${drawerShowEmpty ? 'checked' : ''}> show empty fields</label></p></div>
+    <div class="da">
+      <button class="btn primary" data-act="locate">📍 Show in tab</button>
+      <a class="btn" href="${esc(sheetUrl)}" target="_blank" rel="noopener">${f.kind === 'gsheet' ? '↗ Open this row in Google Sheets' : '↗ Open file in Google Drive'}</a>
+      <button class="btn" data-act="copyRow">📋 Copy</button>
+    </div>`;
+  document.body.classList.add('drawer-open');
+}
+function linkify(v) { return esc(v).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+function closeDrawer() { document.body.classList.remove('drawer-open'); }
+function locateRow() {
+  if (!drawerCur) return; const { id, ti, r } = drawerCur; const st = fst(id);
+  st.tab = ti; st.sort = null;
+  let recs = rowsFor({ f: byId(id), ti, st }).recs; let idx = recs.findIndex(x => x.r === r);
+  if (idx < 0) { st.q = ''; recs = byId(id).tabs[ti].recs; idx = recs.findIndex(x => x.r === r); }
+  st.page = Math.floor(idx / (+S.set.pageSize || 100));
+  closeDrawer(); go(`#f/${id}/${ti}`);
+  setTimeout(() => { const tr = document.querySelector(`[data-ctx="f:${CSS.escape(id)}"] tr[data-r="${r}"]`); if (tr) { tr.scrollIntoView({ block: 'center' }); tr.classList.add('flash'); } }, 60);
+}
+
+/* ---------------- Settings dialog ---------------- */
+function openSettings() {
+  $('#sUrl').value = S.set.url; $('#sKey').value = S.set.key; $('#sMy').value = S.set.myTab;
+  $('#sPage').value = String(S.set.pageSize); $('#sHidden').checked = !!S.set.showHidden; $('#sTest').textContent = '';
+  $('#settings').showModal();
+}
+function readSettingsForm() {
+  S.set.url = $('#sUrl').value.trim(); S.set.key = $('#sKey').value; S.set.myTab = $('#sMy').value.trim() || 'Neeraj';
+  S.set.pageSize = +$('#sPage').value || 100; S.set.showHidden = $('#sHidden').checked; saveSettingsLS();
+}
+
+/* ---------------- Theme ---------------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t; try { localStorage.setItem('clf.theme', t); } catch {}
+  $('#themeBtn').innerHTML = t === 'dark'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+}
+
+/* ---------------- Small utilities ---------------- */
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+let toastT; function toast(msg, ms = 3200) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+
+/* ---------------- One click handler for the whole app ---------------- */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id, t = el.dataset.t !== undefined ? +el.dataset.t : null;
+  if (el.tagName === 'A' && !el.getAttribute('href')?.startsWith('http')) e.preventDefault();
+  switch (a) {
+    case 'home': go('#home'); break;
+    case 'menu': document.body.classList.toggle('nav-open'); break;
+    case 'open': go(`#f/${id}`); break;
+    case 'openTab': go(`#f/${id}/${t}`); break;
+    case 'tab': { const st = fst(id); st.tab = t; st.page = 0; st.sort = null; if (route().type === 'file' && route().id === id) { history.replaceState(null, '', `#f/${id}/${t}`); renderSubtabs(byId(id)); refreshTable('f:' + id); } else go(`#f/${id}/${t}`); break; }
+    case 'seeAll': { const st = fst(id); st.q = S.homeQ; st.tab = t; st.page = 0; st.sort = null; go(`#f/${id}/${t}`); break; }
+    case 'ugroup': S.ugroup = el.dataset.g; renderUniversal(); break;
+    case 'row': openRow(id, t, +el.dataset.r); break;
+    case 'sort': { const c = ctxOf(el.dataset.ctxKey); const k = +el.dataset.col; const s = c.st.sort; c.st.sort = !s || s.col !== k ? { col: k, dir: 1 } : (s.dir > 0 ? { col: k, dir: -1 } : null); c.st.page = 0; refreshTable(c.key); break; }
+    case 'page': { const c = ctxOf(el.dataset.ctxKey); c.st.page = +el.dataset.p; refreshTable(c.key); el.closest('[data-ctx]')?.querySelector('.twrap')?.scrollTo(0, 0); break; }
+    case 'csv': downloadCsv(el.dataset.ctxKey); break;
+    case 'closeDrawer': closeDrawer(); break;
+    case 'toggleEmpty': drawerShowEmpty = el.checked; if (drawerCur) openRow(drawerCur.id, drawerCur.ti, drawerCur.r); break;
+    case 'locate': locateRow(); break;
+    case 'copyRow': {
+      const f = byId(drawerCur.id), tb = f.tabs[drawerCur.ti], rec = tb.recs.find(x => x.r === drawerCur.r);
+      const txt = `${f.title} › ${tb.name} › row ${rec.r}\n` + tb.headers.map((h, k) => rec.c[k] ? `${h}: ${rec.c[k]}` : '').filter(Boolean).join('\n');
+      try { await navigator.clipboard.writeText(txt); toast('Copied'); } catch { toast('Copy was blocked by the browser'); }
+      break;
+    }
+    case 'refresh': refresh(false); break;
+    case 'theme': applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); break;
+    case 'settings': openSettings(); break;
+    case 'saveSettings': readSettingsForm(); $('#settings').close(); toast('Settings saved'); render(); if (S.set.url && S.set.key && !S.files.length) refresh(); break;
+    case 'testBridge': {
+      readSettingsForm(); const out = $('#sTest'); out.className = 'hint'; out.textContent = 'Testing…';
+      try { const l = await api('list'); out.className = 'ok'; out.textContent = `✓ Connected to “${l.folder}” — ${l.files.length} spreadsheets found.`; }
+      catch (err) { out.className = 'bad'; out.textContent = '✗ ' + err.message; }
+      break;
+    }
+    case 'fullReload': readSettingsForm(); $('#settings').close(); refresh(true); break;
+    case 'clearCache': if (confirm('Remove all saved spreadsheet data from this computer? (Your settings are kept. Press Refresh afterwards to download again.)')) { await DB.clear(); S.files = []; S.meta = {}; S.fstate = {}; $('#settings').close(); go('#home'); toast('Saved data cleared'); } break;
+  }
+});
+// Pressing Enter inside Settings saves (instead of silently closing)
+$('#settings form').addEventListener('submit', e => { if (e.submitter && e.submitter.value === 'close') return; e.preventDefault(); $('[data-act="saveSettings"]').click(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeDrawer(); document.body.classList.remove('nav-open'); }
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { const i = $('#fq') || $('#uq'); if (i) { e.preventDefault(); i.focus(); i.select(); } }
+});
+
+/* ---------------- Start ---------------- */
+(async function start() {
+  let theme = null; try { theme = localStorage.getItem('clf.theme'); } catch {}
+  applyTheme(theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  try {
+    await DB.open();
+    S.meta = (await DB.getMeta('info')) || {};
+    S.files = (await DB.all()).map(processFile); sortFiles();
+  } catch (e) { console.warn('Local storage unavailable', e); toast('This browser blocks local storage — data will not be saved between visits.', 6000); }
+  render();
+  if (!S.files.length && S.set.url && S.set.key) refresh();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
