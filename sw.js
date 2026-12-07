@@ -1,7 +1,7 @@
 // Cava Lab files — offline helper (service worker).
 // Keeps the app itself available offline. Lab data is NOT stored here;
 // it lives in the browser's IndexedDB and is only fetched when you press Refresh.
-const CACHE = 'cava-lab-files-v1';
+const CACHE = 'cava-lab-files-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/mark.svg',
   './icons/favicon-64.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 

@@ -159,6 +159,8 @@ tbody tr:hover td{background:color-mix(in srgb,var(--c) 10%,var(--panel))}
 td.rn,th.rn{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;position:sticky;left:0;background:var(--panel)}
 thead th.rn{z-index:2;background:color-mix(in srgb,var(--c) 12%,var(--panel))}
 tr.flash td{animation:flash 2.2s ease}
+.rcard.flash{animation:flashc 2.4s ease}
+@keyframes flashc{0%,40%{background:color-mix(in srgb,var(--red) 22%,var(--panel));border-color:var(--red)}}
 @keyframes flash{0%,40%{background:color-mix(in srgb,var(--red) 30%,var(--panel))}}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 .empty a{cursor:pointer;font-weight:600}
@@ -194,15 +196,73 @@ label.f input[type=text],label.f input[type=password],label.f input[type=url],la
 #toast.show{opacity:1;transform:translateX(-50%)}
 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted)}
 
-/* ============ Small screens ============ */
+/* ============ Phone & tablet extras ============ */
+html,body,#view{overscroll-behavior-y:contain}
+#bottombar,#upd,#offline,.mobile-only,.sheet-grab,.side-close{display:none}
+body.offline #offline{display:inline-flex}
+body.offline #upd{display:none !important}
+.pill.warn{background:#fff4d6;border-color:#f0c66b;color:#7a5200}
+[data-theme="dark"] .pill.warn{background:#3d2e00;border-color:#7a5c00;color:#ffe39a}
+#ptr{display:flex;align-items:center;justify-content:center;height:0;overflow:hidden;color:var(--muted);font-size:13px;font-weight:600;transition:height .18s}
+.sidefilter{padding:10px 12px 0}
+.sidefilter input{width:100%;border:1px solid var(--border);background:var(--panel2);border-radius:10px;padding:8px 11px}
+.rcards{display:flex;flex-direction:column;gap:8px}
+.rcard{--c:var(--blue);display:block;width:100%;text-align:left;border:1px solid var(--border);border-left:5px solid var(--c);background:var(--panel);border-radius:12px;padding:11px 13px;cursor:pointer;box-shadow:var(--shadow)}
+.rcard:active{background:color-mix(in srgb,var(--c) 10%,var(--panel))}
+.rcard .id{font-weight:650;font-size:15px;line-height:1.3}
+.rcard .id small{color:var(--muted);font-weight:500;margin-left:6px;font-size:12px}
+.rcard .f{display:block;font-size:13px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcard .f i{font-style:normal;color:var(--muted)}
+.pagerbottom{display:flex;justify-content:center;margin:12px 0 4px}
+select.tabjump{width:100%;margin:4px 0 8px;border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:10px 12px}
+
+/* ============ Phones and tablets (portrait) ============ */
 @media (max-width:900px){
-  #app{grid-template-columns:1fr}
-  #side{position:fixed;z-index:15;top:0;bottom:0;left:0;width:290px;transform:translateX(-102%);transition:transform .2s;box-shadow:var(--shadow)}
+  #app{grid-template-columns:1fr;height:100dvh}
+  #side{position:fixed;z-index:23;inset:0;width:100%;transform:translateY(102%);transition:transform .22s;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   body.nav-open #side{transform:none}
-  #menu{display:inline-flex}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .hero-mark{width:110px}
-  #view{padding:16px}
+  .side-close{display:inline-flex;margin-left:auto}
+  #menu,#top [data-act="settings"]{display:none}
+  #top{padding:8px 12px;gap:8px}
+  #refreshBtn span{display:none}
+  #upd{display:inline-flex}
+  #bottombar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:24;background:var(--panel);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(15,27,51,.08)}
+  #bottombar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:11px;color:var(--muted);min-height:58px;cursor:pointer}
+  #bottombar .bi{font-size:21px;line-height:1.1;filter:grayscale(.6);opacity:.8}
+  #bottombar button.active{color:var(--blue);font-weight:700}
+  [data-theme="dark"] #bottombar button.active{color:#8fb0ff}
+  #bottombar button.active .bi{filter:none;opacity:1}
+  body.drawer-open #bottombar{display:none}
+  #view{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+  input,select,textarea{font-size:16px !important}   /* stops iPhone zooming in */
+  .hero{padding:14px 16px;gap:12px} .hero p{display:none} .hero h1{font-size:22px} .hero-mark{width:84px}
+  .bigsearch{margin-top:12px} .bigsearch kbd,.search kbd{display:none}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .btn{min-height:44px} .btn.icon{min-width:44px;justify-content:center}
+  .chip{padding:8px 14px;font-size:13.5px}
+  .subtabs{flex-wrap:nowrap;overflow-x:auto;max-height:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+  .subtabs .chip{flex:none;scroll-snap-align:start}
+  .mobile-only{display:block}
+  .pager button{min-width:44px;min-height:40px;font-size:16px}
+  .navitem{padding:12px 10px 12px 8px}
+  .ritem{padding:11px 12px}
+  .rtab-h a{padding:6px 0}
+  .banner{padding:14px 16px;gap:12px} .banner h1{font-size:18px} .banner .ic{width:44px;height:44px;font-size:22px}
+  .twrap{max-height:none}
+  .panel-h{flex-wrap:wrap}
+  .dlg-f .btn{flex:1 1 40%;justify-content:center}
+}
+/* ============ Phones ============ */
+@media (max-width:700px){
+  #drawer{top:auto;left:0;right:0;width:100%;height:88dvh;border-left:0;border-radius:20px 20px 0 0;transform:translateY(102%);overflow:hidden}
+  .dh{padding-top:10px}
+  .sheet-grab{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.65);margin:0 auto 10px}
+  .fld{grid-template-columns:1fr;gap:2px}
+  .da{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .da .btn{flex:1 1 45%;justify-content:center}
+  .stat{padding:10px 12px} .stat b{font-size:19px}
+  .tbar .btn{min-height:40px}
 }
 </style>
 </head>
@@ -212,7 +272,9 @@ label.f input[type=text],label.f input[type=password],label.f input[type=url],la
     <div class="brand" data-act="home" title="Home">
       <img src="icons/mark.svg" alt="Cava Lab logo">
       <div><b>Cava Lab files</b><small>LAB FILES explorer</small></div>
+      <button class="btn icon side-close" data-act="menu" title="Close">✕</button>
     </div>
+    <div class="sidefilter"><input id="navq" type="search" placeholder="Find a file…" autocomplete="off"></div>
     <nav id="nav"></nav>
     <div id="sidefoot"></div>
   </aside>
@@ -220,16 +282,26 @@ label.f input[type=text],label.f input[type=password],label.f input[type=url],la
     <div id="top">
       <button class="btn icon" id="menu" data-act="menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div id="crumbs"></div>
+      <span id="offline" class="pill warn" title="No internet connection — showing the data saved on this device">● Offline</span>
+      <span id="upd" class="pill"></span>
       <button class="btn primary" id="refreshBtn" data-act="refresh" title="Download the latest data from Google Drive">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button>
       <button class="btn icon" data-act="theme" id="themeBtn" title="Light / dark mode"></button>
       <button class="btn icon" data-act="settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <div id="progress"><i></i></div>
+    <div id="ptr"></div>
     <section id="view"></section>
   </main>
 </div>
 
+<nav id="bottombar" aria-label="Main">
+  <button data-act="home" data-b="home"><span class="bi">🏠</span>Home</button>
+  <button data-act="bsearch" data-b="search"><span class="bi">🔍</span>Search</button>
+  <button data-act="mine" data-b="my"><span class="bi">⭐</span>My strains</button>
+  <button data-act="menu" data-b="files"><span class="bi">📂</span>Files</button>
+  <button data-act="settings" data-b="settings"><span class="bi">⚙️</span>Settings</button>
+</nav>
 <div id="scrim" data-act="closeDrawer"></div>
 <aside id="drawer" aria-label="Row details"></aside>
 
@@ -271,6 +343,8 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtN = n => Number(n).toLocaleString('en-US');
 const view = $('#view');
+const PHONE = matchMedia('(max-width:700px)');
+const isPhone = () => PHONE.matches;
 
 /* ---------------- Settings (stored in this browser only) ---------------- */
 const DEFAULTS = { url: '', key: '', myTab: 'Neeraj', pageSize: 100, showHidden: true };
@@ -564,6 +638,7 @@ async function toStored(listEntry, data) {
 
 async function refresh(force = false) {
   if (S.busy) return;
+  if (!navigator.onLine) { toast('You are offline — showing the data saved on this device. Refresh again when you are back online.', 5000); return; }
   if (!S.set.url || !S.set.key) { toast('First add your bridge address and password.'); openSettings(); return; }
   S.busy = true; setBusy(true, 'Checking the LAB FILES folder…', 0.03);
   const errors = []; let updated = 0, same = 0;
@@ -615,7 +690,8 @@ function renderNav() {
   const r = route();
   let h = `<button class="navitem home ${r.type === 'home' ? 'active' : ''}" data-act="home"><span class="ic">🏠</span><span class="nm">Home</span></button>`;
   for (const g of GROUPS) {
-    const fs = S.files.filter(f => f.group === g); if (!fs.length) continue;
+    const nq = norm(S.navQ || '').trim();
+    const fs = S.files.filter(f => f.group === g && (!nq || norm(f.title).includes(nq))); if (!fs.length) continue;
     h += `<div class="navgroup">${esc(g)}</div>`;
     for (const f of fs) h += `<button class="navitem ${r.type === 'file' && r.id === f.id ? 'active' : ''}" style="--c:${f.color}" data-act="open" data-id="${f.id}" title="${esc(f.title)}${f.path ? ' — in ' + esc(f.path) : ''}"><span class="ic">${f.icon}</span><span class="nm">${esc(f.title)}</span><span class="ct">${fmtN(f.rowCount)}</span></button>`;
   }
@@ -627,6 +703,7 @@ function ago(iso) {
   return new Date(iso).toLocaleString();
 }
 function renderFoot() {
+  $('#upd').textContent = S.files.length ? 'Updated ' + ago(S.meta.lastRefresh) : '';
   $('#sidefoot').innerHTML = S.files.length
     ? `Updated <b>${ago(S.meta.lastRefresh)}</b><br>${S.files.length} files · ${fmtN(S.files.reduce((n, f) => n + f.rowCount, 0))} rows<br><span class="hint">Saved on this computer — works offline</span>`
     : 'No data yet — press <b>Refresh</b>.';
@@ -635,6 +712,7 @@ function renderFoot() {
 /* ---------------- Routing ---------------- */
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
+  if (h === 'my') return { type: 'my' };
   if (h.startsWith('f/')) { const [, id, t] = h.split('/'); if (byId(id)) return { type: 'file', id, tab: t === undefined ? null : +t }; }
   return { type: 'home' };
 }
@@ -644,7 +722,14 @@ window.addEventListener('hashchange', render);
 function render() {
   renderNav(); renderFoot();
   const r = route();
-  if (r.type === 'file') renderFile(r.id, r.tab); else renderHome();
+  if (r.type === 'file') renderFile(r.id, r.tab); else if (r.type === 'my') renderMyPage(); else renderHome();
+  const b = r.type === 'file' ? 'files' : r.type;
+  document.querySelectorAll('#bottombar [data-b]').forEach(x => x.classList.toggle('active', x.dataset.b === b));
+}
+function renderMyPage() {
+  $('#crumbs').innerHTML = 'My strains';
+  view.innerHTML = S.files.length ? myStrainsPanel() : `<div class="panel empty">No data yet — press <b>Refresh</b>.</div>`;
+  bindMy(); view.scrollTop = 0;
 }
 
 /* ---------------- Rendering: home ---------------- */
@@ -785,6 +870,7 @@ function renderFile(id, tabFromHash) {
     <div class="searchrow" style="--c:${f.color}">
       <div class="search">${SEARCH_SVG}<input id="fq" type="search" placeholder="Search in ${esc(f.title)} (all tabs)…" value="${esc(st.q)}" autocomplete="off"><kbd>/</kbd></div>
     </div>
+    <select id="tabjump" class="tabjump mobile-only" aria-label="Jump to tab"></select>
     <div class="subtabs" id="subtabs"></div>
     <div id="fnotes"></div>
     <div data-ctx="f:${f.id}"></div>`;
@@ -800,6 +886,13 @@ function renderSubtabs(f) {
     const n = terms.length ? t.recs.reduce((c, r) => c + (matchRec(r, terms) ? 1 : 0), 0) : t.recs.length;
     return `<button class="chip ${i === st.tab ? 'active' : ''} ${terms.length && !n ? 'zero' : ''} ${t.hidden ? 'hiddentab' : ''}" style="--c:${f.color}" data-act="tab" data-id="${f.id}" data-t="${i}" title="${t.hidden ? 'Hidden tab in the spreadsheet' : ''}">${esc(t.name)} <span class="n">${fmtN(n)}</span></button>`;
   }).join('');
+  const tj = $('#tabjump');
+  if (tj) {
+    tj.style.visibility = vt.length > 4 ? '' : 'hidden'; tj.style.height = vt.length > 4 ? '' : '0'; tj.style.margin = vt.length > 4 ? '' : '0';
+    tj.innerHTML = vt.map(({ t, i }) => `<option value="${i}" ${i === st.tab ? 'selected' : ''}>${esc(t.name)}${terms.length ? ' — ' + fmtN(t.recs.reduce((c, r) => c + (matchRec(r, terms) ? 1 : 0), 0)) + ' matches' : ' (' + fmtN(t.recs.length) + ' rows)'}</option>`).join('');
+    tj.onchange = () => { const b = document.createElement('button'); b.dataset.act = 'tab'; b.dataset.id = f.id; b.dataset.t = tj.value; b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove(); };
+  }
+  const act = el.querySelector('.chip.active'); if (act && isPhone()) act.scrollIntoView({ inline: 'center', block: 'nearest' });
   const t = f.tabs[st.tab];
   $('#fnotes').innerHTML = t && t.notes ? `<details class="notes" open><summary>Notes at the top of this tab</summary>${esc(t.notes)}</details>` : '';
 }
@@ -850,6 +943,12 @@ function tableBlock(key) {
     }
     return h + `<div class="twrap" style="--c:${ctx.f.color}"><div class="empty">No rows in this tab match <b>${esc(ctx.st.q)}</b>.${other}</div></div>`;
   }
+  if (isPhone()) {
+    h += `<div class="rcards" style="--c:${ctx.f.color}">` + slice.map(r => cardHTML(ctx.f, ctx.ti, t, r, terms, rx)).join('') + `</div>`;
+    if (pages > 1) h += `<div class="pagerbottom"><span class="pager"><button data-act="page" data-ctx-key="${key}" data-p="${p - 1}" ${p <= 0 ? 'disabled' : ''}>‹</button>
+      <span>page ${p + 1} / ${pages}</span><button data-act="page" data-ctx-key="${key}" data-p="${p + 1}" ${p >= pages - 1 ? 'disabled' : ''}>›</button></span></div>`;
+    return h;
+  }
   h += `<div class="twrap" style="--c:${ctx.f.color}"><table><thead><tr><th class="rn" title="Row number in the spreadsheet">Row</th>`;
   t.headers.forEach((hd, k) => { h += `<th data-act="sort" data-ctx-key="${key}" data-col="${k}" title="Sort by ${esc(hd)}">${esc(hd)}<span class="s">${s.col === k ? (s.dir > 0 ? '▲' : '▼') : ''}</span></th>`; });
   h += `</tr></thead><tbody>`;
@@ -859,6 +958,17 @@ function tableBlock(key) {
     h += `</tr>`;
   }
   return h + `</tbody></table></div>`;
+}
+// Phone card: name/code first, then the fields that matched the search, then the next filled fields (max 4)
+function cardHTML(f, ti, t, rec, terms, rx) {
+  const ids = []; for (let k = 0; k < rec.c.length && ids.length < 2; k++) if (rec.c[k] && k < 5) ids.push(k);
+  const fields = [];
+  if (terms.length) for (let k = 0; k < rec.c.length && fields.length < 4; k++) { if (rec.c[k] && !ids.includes(k) && terms.some(x => norm(rec.c[k]).includes(x))) fields.push(k); }
+  for (let k = 0; k < rec.c.length && fields.length < 4; k++) if (rec.c[k] && !ids.includes(k) && !fields.includes(k)) fields.push(k);
+  fields.sort((a, b) => a - b);
+  return `<button class="rcard" data-act="row" data-id="${f.id}" data-t="${ti}" data-r="${rec.r}">
+    <div class="id">${ids.map(k => hl(rec.c[k], rx)).join(' · ') || '(no name)'}<small>row ${rec.r}</small></div>
+    ${fields.map(k => `<span class="f"><i>${esc(t.headers[k])}:</i> ${hl(trunc(rec.c[k], 120), rx)}</span>`).join('')}</button>`;
 }
 function refreshTable(key) { const el = document.querySelector(`[data-ctx="${CSS.escape(key)}"]`); if (el) el.innerHTML = tableBlock(key); }
 function bindMy() { const i = $('#myq'); if (i) i.addEventListener('input', debounce(e => { S.my.q = e.target.value; S.my.page = 0; refreshTable('my'); }, 160)); }
@@ -881,7 +991,7 @@ function openRow(id, ti, r) {
   const title = rec.c.filter(Boolean).slice(0, 2).join(' · ') || `Row ${r}`;
   const fields = t.headers.map((hd, k) => ({ hd, v: rec.c[k] })).filter(x => drawerShowEmpty || x.v);
   d.innerHTML = `
-    <div class="dh"><button class="x" data-act="closeDrawer" title="Close (Esc)">✕</button>
+    <div class="dh"><div class="sheet-grab"></div><button class="x" data-act="closeDrawer" title="Close (Esc)">✕</button>
       <small>${f.icon} ${esc(f.title)} › ${esc(t.name)} › row ${r}</small><h3>${esc(title)}</h3></div>
     <div class="db">${fields.map(x => `<div class="fld ${x.v ? '' : 'emptyf'}"><i>${esc(x.hd)}</i><div>${x.v ? linkify(x.v) : 'empty'}</div></div>`).join('')}
       <p class="hint"><label><input type="checkbox" data-act="toggleEmpty" ${drawerShowEmpty ? 'checked' : ''}> show empty fields</label></p></div>
@@ -889,8 +999,13 @@ function openRow(id, ti, r) {
       <button class="btn primary" data-act="locate">📍 Show in tab</button>
       <a class="btn" href="${esc(sheetUrl)}" target="_blank" rel="noopener">${f.kind === 'gsheet' ? '↗ Open this row in Google Sheets' : '↗ Open file in Google Drive'}</a>
       <button class="btn" data-act="copyRow">📋 Copy</button>
+      ${navigator.share ? '<button class="btn" data-act="shareRow">📤 Share</button>' : ''}
     </div>`;
   document.body.classList.add('drawer-open');
+}
+function rowText() {
+  const f = byId(drawerCur.id), tb = f.tabs[drawerCur.ti], rec = tb.recs.find(x => x.r === drawerCur.r);
+  return `${f.title} › ${tb.name} › row ${rec.r}\n` + tb.headers.map((h, k) => rec.c[k] ? `${h}: ${rec.c[k]}` : '').filter(Boolean).join('\n');
 }
 function linkify(v) { return esc(v).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
 function closeDrawer() { document.body.classList.remove('drawer-open'); }
@@ -901,7 +1016,7 @@ function locateRow() {
   if (idx < 0) { st.q = ''; recs = byId(id).tabs[ti].recs; idx = recs.findIndex(x => x.r === r); }
   st.page = Math.floor(idx / (+S.set.pageSize || 100));
   closeDrawer(); go(`#f/${id}/${ti}`);
-  setTimeout(() => { const tr = document.querySelector(`[data-ctx="f:${CSS.escape(id)}"] tr[data-r="${r}"]`); if (tr) { tr.scrollIntoView({ block: 'center' }); tr.classList.add('flash'); } }, 60);
+  setTimeout(() => { const tr = document.querySelector(`[data-ctx="f:${CSS.escape(id)}"] [data-r="${r}"]`); if (tr) { tr.scrollIntoView({ block: 'center' }); tr.classList.add('flash'); } }, 60);
 }
 
 /* ---------------- Settings dialog ---------------- */
@@ -942,17 +1057,22 @@ document.addEventListener('click', async e => {
     case 'ugroup': S.ugroup = el.dataset.g; renderUniversal(); break;
     case 'row': openRow(id, t, +el.dataset.r); break;
     case 'sort': { const c = ctxOf(el.dataset.ctxKey); const k = +el.dataset.col; const s = c.st.sort; c.st.sort = !s || s.col !== k ? { col: k, dir: 1 } : (s.dir > 0 ? { col: k, dir: -1 } : null); c.st.page = 0; refreshTable(c.key); break; }
-    case 'page': { const c = ctxOf(el.dataset.ctxKey); c.st.page = +el.dataset.p; refreshTable(c.key); el.closest('[data-ctx]')?.querySelector('.twrap')?.scrollTo(0, 0); break; }
+    case 'page': { const c = ctxOf(el.dataset.ctxKey); const box = el.closest('[data-ctx]'); c.st.page = +el.dataset.p; refreshTable(c.key); box?.querySelector('.twrap')?.scrollTo(0, 0); if (isPhone() && box) box.scrollIntoView({ block: 'start' }); break; }
     case 'csv': downloadCsv(el.dataset.ctxKey); break;
     case 'closeDrawer': closeDrawer(); break;
     case 'toggleEmpty': drawerShowEmpty = el.checked; if (drawerCur) openRow(drawerCur.id, drawerCur.ti, drawerCur.r); break;
     case 'locate': locateRow(); break;
     case 'copyRow': {
-      const f = byId(drawerCur.id), tb = f.tabs[drawerCur.ti], rec = tb.recs.find(x => x.r === drawerCur.r);
-      const txt = `${f.title} › ${tb.name} › row ${rec.r}\n` + tb.headers.map((h, k) => rec.c[k] ? `${h}: ${rec.c[k]}` : '').filter(Boolean).join('\n');
-      try { await navigator.clipboard.writeText(txt); toast('Copied'); } catch { toast('Copy was blocked by the browser'); }
+      try { await navigator.clipboard.writeText(rowText()); toast('Copied'); } catch { toast('Copy was blocked by the browser'); }
       break;
     }
+    case 'shareRow': {
+      const f = byId(drawerCur.id);
+      try { await navigator.share({ title: f.title, text: rowText() }); } catch (err) { if (err && err.name !== 'AbortError') toast('Sharing is not available here'); }
+      break;
+    }
+    case 'bsearch': go('#home'); setTimeout(() => { const i = $('#uq'); if (i) { view.scrollTop = 0; i.focus(); i.select(); } }, 80); break;
+    case 'mine': go('#my'); break;
     case 'refresh': refresh(false); break;
     case 'theme': applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); break;
     case 'settings': openSettings(); break;
@@ -973,6 +1093,32 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeDrawer(); document.body.classList.remove('nav-open'); }
   if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { const i = $('#fq') || $('#uq'); if (i) { e.preventDefault(); i.focus(); i.select(); } }
 });
+
+/* ---------------- Phone & tablet behaviour ---------------- */
+PHONE.addEventListener('change', () => render());
+$('#navq').addEventListener('input', e => { S.navQ = e.target.value; renderNav(); });
+const updOnline = () => document.body.classList.toggle('offline', !navigator.onLine);
+addEventListener('online', updOnline); addEventListener('offline', updOnline); updOnline();
+setInterval(() => { if (!S.busy) renderFoot(); }, 60000);
+// Swipe the details sheet down to close it (phones)
+(function () {
+  const d = $('#drawer'); let y0 = null, dy = 0;
+  d.addEventListener('touchstart', e => { if (!isPhone() || !e.target.closest('.dh')) return; y0 = e.touches[0].clientY; dy = 0; d.style.transition = 'none'; }, { passive: true });
+  d.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); d.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  d.addEventListener('touchend', () => { if (y0 == null) return; d.style.transition = ''; d.style.transform = ''; if (dy > 90) closeDrawer(); y0 = null; });
+})();
+// Pull down at the top of the page to refresh
+(function () {
+  const ind = $('#ptr'); let y0 = null;
+  view.addEventListener('touchstart', e => { y0 = (view.scrollTop <= 0 && !S.busy && !document.body.classList.contains('drawer-open')) ? e.touches[0].clientY : null; }, { passive: true });
+  view.addEventListener('touchmove', e => {
+    if (y0 == null) return; const dist = e.touches[0].clientY - y0;
+    if (dist <= 0 || view.scrollTop > 0) { ind.style.height = '0'; return; }
+    const h = Math.min(64, dist * 0.45); ind.style.height = h + 'px';
+    ind.textContent = h >= 56 ? '↻ Release to refresh' : '↓ Pull to refresh';
+  }, { passive: true });
+  view.addEventListener('touchend', () => { if (y0 == null) return; const ok = parseFloat(ind.style.height) >= 56; ind.style.height = '0'; y0 = null; if (ok) refresh(false); });
+})();
 
 /* ---------------- Start ---------------- */
 (async function start() {
